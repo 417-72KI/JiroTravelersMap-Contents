@@ -15,7 +15,7 @@ description: ラーメンデータベース（RDB）等の情報を元に、Jiro
 
 営業時間・定休日の最新情報は **まず店舗公式Xのbioを確認し、記載が無い場合にRDBを参照する**（優先順位の詳細は 2.7 を参照）。
 
-- **重要**: いずれの取得も `curl -s` はHTTPエラー（4xx/5xx）でも終了コード0を返すため、`curl | python3 ...` のようにパイプで直接パースすると、取得失敗と「bioに情報が無い」ケースを区別できない（`pipefail`が無い限りパイプ全体の終了コードもPython側のものになる）。**必ず `-o` でファイルに保存しつつ `-w "%{http_code}"` でHTTPステータスコードを取得し、`200` であることを確認してからパースする**。ステータスが`200`以外の場合は「bioに記載が無い」とは扱わず、取得失敗として処理を中断・報告する（2.7節のRDBフォールバックはHTTP取得が成功した上で記載が無い場合にのみ適用する）。また、Xは`200`でもログイン誘導・チャレンジページを返すことがあるため、**`og:description` のmeta要素自体が存在しない場合も取得失敗として扱う**（下記パーサーは非0で終了する）。`content` が空の場合のみ「bioに記載が無い」と判断する。
+- **重要**: いずれの取得も `curl -s` はHTTPエラー（4xx/5xx）でも終了コード0を返すため、`curl | python3 ...` のようにパイプで直接パースすると、取得失敗と「bioに情報が無い」ケースを区別できない（`pipefail`が無い限りパイプ全体の終了コードもPython側のものになる）。**必ず `-o` でファイルに保存しつつ `-w "%{http_code}"` でHTTPステータスコードを取得し、`200` であることを確認してからパースする**。ステータスが`200`以外の場合は「bioに記載が無い」とは扱わず、取得失敗として処理を中断・報告する（2.7節のRDBフォールバックはHTTP取得が成功した上で記載が無い場合にのみ適用する）。また、Xは`200`でもログイン誘導・チャレンジページを返すことがあるため、**`og:description` のmeta要素自体が存在しない場合も取得失敗として扱う**（下記 `scripts/extract_og_description.py` は非0で終了する）。`content` が空の場合のみ「bioに記載が無い」と判断する。
 - **X（旧Twitter）**: `WebFetch` は `https://x.com/...` に対して 402 Payment Required となり使用できない。プロフィールページ・個別ツイートページとも通常の `curl` 取得ではJS描画前のHTMLしか得られず本文は見えないが、**`<meta property="og:description">` にはプロフィールのbio（固定のお知らせ文を含む）や個別ツイートの本文がサーバーサイドで埋め込まれている**ため、これを抽出すれば取得できる。単純な `grep` の正規表現は属性順序の違いで取りこぼすことがあるため、HTMLパーサーを使うこと。
   ```bash
   http_code=$(curl -sSk -o "$TMPDIR/{handle}.html" -w "%{http_code}" \
@@ -25,22 +25,7 @@ description: ラーメンデータベース（RDB）等の情報を元に、Jiro
     echo "fetch failed: https://x.com/{handle} -> $http_code" >&2
     # 取得失敗。「bioに記載が無い」として扱わず、原因を確認してから先に進む。
   else
-    python3 -c "
-import sys
-from html.parser import HTMLParser
-class OGParser(HTMLParser):
-    def __init__(self):
-        super().__init__(); self.result = None
-    def handle_starttag(self, tag, attrs):
-        if tag == 'meta' and dict(attrs).get('property') == 'og:description':
-            self.result = dict(attrs).get('content') or ''
-p = OGParser()
-with open('$TMPDIR/{handle}.html', encoding='utf-8', errors='ignore') as f:
-    p.feed(f.read())
-if p.result is None:
-    sys.exit('og:description not found (login/challenge page?)')
-print(p.result)
-"
+    .agent/skills/update-shop-info/scripts/extract_og_description.py "$TMPDIR/{handle}.html"
   fi
   ```
   - プロフィールページの `og:description` = アカウントのbio（固定のお知らせがあればそれが最優先で表示される）。
