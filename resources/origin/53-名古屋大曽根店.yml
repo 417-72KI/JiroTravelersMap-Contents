@@ -44,7 +44,7 @@ opening_hours:
     - start: '10:00'
       end: '16:00'
 has_parking: false
-hard_noodle_enabled: false
+hard_noodle_enabled: true
 twitter: jiro_NGY
 ramen_db_link: https://ramendb.supleks.jp/s/168898.html
-last_update: 2026/07/08
+last_update: 2026/11/14
