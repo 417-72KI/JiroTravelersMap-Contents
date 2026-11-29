@@ -33,5 +33,7 @@ opening_hours:
   holiday: []
 has_parking: false
 hard_noodle_enabled: true
+twitter:
 ramen_db_link: https://ramendb.supleks.jp/s/xxxx.html
+note:
 last_update: 2026/01/01
