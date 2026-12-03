@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.agent/skills/update-shop-info/scripts/extract_og_description.py:*)",
+      "Bash(echo \"exit=$?\")"
+    ]
+  }
+}
