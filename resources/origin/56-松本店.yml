@@ -7,29 +7,39 @@ address: 松本市中央1-27-15 ロワール中央ビル
 location:
   lat: 36.2340535
   lng: 137.9643999
-regular_holiday: []
+regular_holiday: [wednesday]
 opening_hours:
   monday:
     - start: '10:00'
       end: '15:00'
+    - start: '17:00'
+      end: '22:00'
   tuesday:
     - start: '10:00'
       end: '15:00'
-  wednesday:
-    - start: '10:00'
-      end: '15:00'
+    - start: '17:00'
+      end: '22:00'
+  wednesday: []
   thursday:
     - start: '10:00'
       end: '15:00'
+    - start: '17:00'
+      end: '22:00'
   friday:
     - start: '10:00'
       end: '15:00'
+    - start: '17:00'
+      end: '22:00'
   saturday:
     - start: '10:00'
       end: '15:00'
+    - start: '17:00'
+      end: '22:00'
   sunday:
     - start: '10:00'
       end: '15:00'
+    - start: '17:00'
+      end: '22:00'
   holiday: []
 has_parking: false
 hard_noodle_enabled: true
@@ -37,6 +47,5 @@ twitter: ramen_jiro_mtmt
 ramen_db_link: https://ramendb.supleks.jp/s/175529.html
 note: |
   2026/11/26プレオープン
-  公式情報未開示のため定休日は不明。
-  営業時間はTwitterからの推測。
-last_update: 2026/01/01
+  営業時間及び定休日はGoogleマップに記載
+last_update: 2026/12/10
