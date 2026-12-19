@@ -1,4 +1,4 @@
-FROM python@sha256:d7b6a37ac99f6b70421289ab39653d5afa3442dbf8da38fe9da1faed005561d8
+FROM python@sha256:2d4fa0a0c2515ae59ee92e755ccb879b7ad866facc480982ba09fd08865ff1c6
 
 RUN apt-get update \
     && apt-get install -y jq
